@@ -1,0 +1,58 @@
+<div class="page-header">
+  <div>
+    <h1><i class="fas fa-tags" style="color:var(--accent);margin-right:10px"></i>Kategori</h1>
+    <p>Kelola kategori produk</p>
+  </div>
+  <a href="/categories/add" class="btn btn-primary"><i class="fas fa-plus"></i> Tambah Kategori</a>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <% if(categories.length === 0){ %>
+      <div class="empty-state">
+        <i class="fas fa-tags"></i>
+        <h3>Belum ada kategori</h3>
+        <p>Tambahkan kategori pertama Anda</p>
+      </div>
+    <% } else { %>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:50px">#</th>
+          <th>Nama Kategori</th>
+          <th class="text-center">Jumlah Produk</th>
+          <th class="text-center" style="width:140px">Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% categories.forEach((cat, i) => { %>
+        <tr>
+          <td class="text-muted"><%= i + 1 %></td>
+          <td>
+            <div style="display:flex;align-items:center;gap:10px">
+              <div style="width:34px;height:34px;background:var(--accent-lt);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--accent)">
+                <i class="fas fa-tag"></i>
+              </div>
+              <span style="font-weight:600"><%= cat.name %></span>
+            </div>
+          </td>
+          <td class="text-center">
+            <span class="badge badge-info"><%= cat.product_count %> produk</span>
+          </td>
+          <td>
+            <div class="btn-group" style="justify-content:center">
+              <a href="/categories/edit/<%= cat.id %>" class="btn btn-sm btn-secondary">
+                <i class="fas fa-pen"></i>
+              </a>
+              <button onclick="confirmDelete('/categories/delete/<%= cat.id %>')" class="btn btn-sm btn-danger">
+                <i class="fas fa-trash"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+        <% }); %>
+      </tbody>
+    </table>
+    <% } %>
+  </div>
+</div>

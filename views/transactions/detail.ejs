@@ -1,0 +1,104 @@
+<div class="page-header">
+  <div>
+    <h1><i class="fas fa-receipt" style="color:var(--accent);margin-right:10px"></i>Detail Transaksi #<%= transaction.id %></h1>
+    <p>Struk pembayaran — <%= new Date(transaction.created_at).toLocaleString('id-ID',{weekday:'long',day:'2-digit',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}) %></p>
+  </div>
+  <div class="btn-group no-print">
+    <a href="/transactions" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Kembali</a>
+    <button onclick="window.print()" class="btn btn-primary"><i class="fas fa-print"></i> Cetak Struk</button>
+    <a href="/transactions/kasir" class="btn btn-success"><i class="fas fa-plus"></i> Transaksi Baru</a>
+  </div>
+</div>
+
+<div class="receipt-wrap">
+  <div class="card">
+    <div class="card-body">
+
+      <!-- Receipt Header -->
+      <div class="receipt-top">
+        <div style="width:52px;height:52px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:14px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;box-shadow:0 4px 16px var(--accent-glow)">
+          <i class="fas fa-cash-register" style="font-size:22px;color:#fff"></i>
+        </div>
+        <h3>POS Sederhana</h3>
+        <p>Terima kasih telah berbelanja!</p>
+      </div>
+
+      <!-- Meta Info -->
+      <div class="receipt-meta">
+        <div class="receipt-meta-item">
+          <span class="label"><i class="fas fa-hashtag" style="margin-right:4px"></i>No. Transaksi</span>
+          <span class="val">#<%= transaction.id %></span>
+        </div>
+        <div class="receipt-meta-item">
+          <span class="label"><i class="fas fa-calendar" style="margin-right:4px"></i>Tanggal</span>
+          <span class="val"><%= new Date(transaction.created_at).toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'}) %></span>
+        </div>
+        <div class="receipt-meta-item">
+          <span class="label"><i class="fas fa-clock" style="margin-right:4px"></i>Waktu</span>
+          <span class="val"><%= new Date(transaction.created_at).toLocaleTimeString('id-ID') %></span>
+        </div>
+        <div class="receipt-meta-item">
+          <span class="label"><i class="fas fa-user" style="margin-right:4px"></i>Kasir</span>
+          <span class="val"><%= transaction.kasir_name || '—' %></span>
+        </div>
+        <div class="receipt-meta-item">
+          <span class="label"><i class="fas fa-user-circle" style="margin-right:4px"></i>Pelanggan</span>
+          <span class="val"><%= transaction.customer_name %></span>
+        </div>
+        <% if(transaction.customer_phone){ %>
+        <div class="receipt-meta-item">
+          <span class="label"><i class="fas fa-phone" style="margin-right:4px"></i>No. HP</span>
+          <span class="val"><%= transaction.customer_phone %></span>
+        </div>
+        <% } %>
+      </div>
+
+      <!-- Items Table -->
+      <div class="table-wrap" style="margin-bottom:0">
+        <table>
+          <thead>
+            <tr>
+              <th>Produk</th>
+              <th class="text-center">Qty</th>
+              <th class="text-right">Harga</th>
+              <th class="text-right">Subtotal</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% details.forEach(d=>{ %>
+            <tr>
+              <td style="font-weight:500"><%= d.product_name || '(produk dihapus)' %></td>
+              <td class="text-center"><span class="badge badge-default"><%= d.quantity %>×</span></td>
+              <td class="text-right text-muted">Rp <%= Number(d.price).toLocaleString('id-ID') %></td>
+              <td class="text-right fw-bold" style="color:var(--accent)">Rp <%= Number(d.subtotal).toLocaleString('id-ID') %></td>
+            </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Totals -->
+      <div class="receipt-totals">
+        <div class="receipt-row">
+          <span>Total Bayar</span>
+          <span>Rp <%= Number(transaction.total_price).toLocaleString('id-ID') %></span>
+        </div>
+        <div class="receipt-row">
+          <span>Pembayaran</span>
+          <span>Rp <%= Number(transaction.payment).toLocaleString('id-ID') %></span>
+        </div>
+        <div class="receipt-row grand">
+          <span style="font-size:15px;font-weight:700;color:var(--text)">Kembalian</span>
+          <span style="color:var(--success)">Rp <%= Number(transaction.change).toLocaleString('id-ID') %></span>
+        </div>
+      </div>
+
+      <!-- Footer note -->
+      <div style="text-align:center;margin-top:20px;padding-top:16px;border-top:1px dashed var(--border2)">
+        <p style="color:var(--text3);font-size:12.5px">Struk ini merupakan bukti pembayaran yang sah</p>
+        <p style="color:var(--text3);font-size:12px;margin-top:4px">POS Sederhana © <%= new Date().getFullYear() %></p>
+      </div>
+
+    </div>
+  </div>
+</div>

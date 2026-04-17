@@ -1,0 +1,29 @@
+<div class="page-header">
+  <div>
+    <h1><i class="fas fa-tags" style="color:var(--accent);margin-right:10px"></i><%= category ? 'Edit Kategori' : 'Tambah Kategori' %></h1>
+    <p><%= category ? 'Perbarui nama kategori' : 'Buat kategori baru untuk produk' %></p>
+  </div>
+  <a href="/categories" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Kembali</a>
+</div>
+
+<div class="form-card">
+  <form action="<%= action %>" method="POST">
+    <div class="form-group">
+      <label class="form-label" for="name">Nama Kategori <span style="color:var(--danger)">*</span></label>
+      <input
+        type="text" id="name" name="name" class="form-control"
+        placeholder="Contoh: Minuman, Makanan, Elektronik..."
+        value="<%= category ? category.name : '' %>"
+        required autofocus
+      >
+      <div class="form-hint">Masukkan nama kategori yang deskriptif dan mudah dipahami</div>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">
+        <i class="fas fa-<%= category ? 'floppy-disk' : 'plus' %>"></i>
+        <%= category ? 'Simpan Perubahan' : 'Tambah Kategori' %>
+      </button>
+      <a href="/categories" class="btn btn-secondary">Batal</a>
+    </div>
+  </form>
+</div>

@@ -1,0 +1,52 @@
+<div class="page-header">
+  <div>
+    <h1><i class="fas fa-box-open" style="color:var(--accent);margin-right:10px"></i><%= product ? 'Edit Produk' : 'Tambah Produk' %></h1>
+    <p><%= product ? 'Perbarui informasi produk' : 'Tambahkan produk baru ke sistem' %></p>
+  </div>
+  <a href="/products" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Kembali</a>
+</div>
+
+<div class="form-card">
+  <form action="<%= action %>" method="POST">
+    <div class="form-group">
+      <label class="form-label" for="name">Nama Produk <span style="color:var(--danger)">*</span></label>
+      <input type="text" id="name" name="name" class="form-control"
+        placeholder="Nama produk..." value="<%= product ? product.name : '' %>" required autofocus>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label" for="price">Harga (Rp) <span style="color:var(--danger)">*</span></label>
+        <input type="number" id="price" name="price" class="form-control"
+          placeholder="0" min="0" step="100"
+          value="<%= product ? product.price : '' %>" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="stock">Stok Awal</label>
+        <input type="number" id="stock" name="stock" class="form-control"
+          placeholder="0" min="0"
+          value="<%= product ? product.stock : 0 %>">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="category_id">Kategori</label>
+      <select id="category_id" name="category_id" class="form-select">
+        <option value="">— Tanpa Kategori —</option>
+        <% categories.forEach(c=>{ %>
+          <option value="<%= c.id %>" <%= (product && product.category_id == c.id) ? 'selected' : '' %>>
+            <%= c.name %>
+          </option>
+        <% }); %>
+      </select>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">
+        <i class="fas fa-<%= product ? 'floppy-disk' : 'plus' %>"></i>
+        <%= product ? 'Simpan Perubahan' : 'Tambah Produk' %>
+      </button>
+      <a href="/products" class="btn btn-secondary">Batal</a>
+    </div>
+  </form>
+</div>

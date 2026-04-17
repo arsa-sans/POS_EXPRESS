@@ -1,0 +1,315 @@
+<%
+  // Inject data untuk JS
+  const productsJson = JSON.stringify(products.map(p => ({
+    id: p.id,
+    name: p.name,
+    price: Number(p.price),
+    stock: p.stock,
+    category_id: p.category_id,
+    category_name: p.category_name || ''
+  })));
+%>
+
+<div class="pos-container">
+
+  <!-- ══ LEFT: PRODUCTS & CART ═════════════════════════════ -->
+  <div class="pos-left">
+    <div class="pos-top-bar">
+      <!-- Search -->
+      <div class="pos-search-wrap">
+        <i class="fas fa-search"></i>
+        <input type="text" id="posSearch" class="pos-search" placeholder="Cari produk...">
+      </div>
+      <!-- Category Tabs -->
+      <div class="cat-tabs">
+        <button class="cat-tab active" data-cat="">Semua</button>
+        <% categories.forEach(c=>{ %>
+          <button class="cat-tab" data-cat="<%= c.id %>"><%= c.name %></button>
+        <% }); %>
+      </div>
+    </div>
+    <!-- Product Grid -->
+    <div class="product-grid" id="productGrid">
+      <!-- Dirender oleh JS -->
+    </div>
+
+    <!-- CART SECTION -->
+    <div class="cart-section">
+      <div class="cart-header">
+        <h3><i class="fas fa-shopping-cart" style="margin-right:8px;color:var(--accent)"></i>Keranjang</h3>
+        <span class="cart-badge" id="cartBadge">0</span>
+      </div>
+
+      <div class="cart-items" id="cartItems">
+        <!-- Dirender oleh JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ RIGHT: SUMMARY & FORM ════════════════════════════ -->
+  <div class="pos-right">
+    <div class="cart-footer">
+      <!-- Summary -->
+      <div class="summary-box">
+        <div class="sum-row">
+          <span class="sum-label">Subtotal</span>
+          <span class="sum-val" id="sumSubtotal">Rp 0</span>
+        </div>
+        <div class="sum-row total">
+          <span class="sum-label">Total</span>
+          <span class="sum-val" id="sumTotal">Rp 0</span>
+        </div>
+        <div class="sum-row change">
+          <span class="sum-label">Kembalian</span>
+          <span class="sum-val pos" id="sumChange">Rp 0</span>
+        </div>
+      </div>
+
+      <!-- Form submit -->
+      <form id="posForm" action="/transactions/kasir" method="POST">
+        <input type="hidden" name="cart" id="cartJson">
+
+        <!-- Pilih Kasir -->
+        <label class="pos-label">Kasir</label>
+        <select name="user_id" id="userSelect" class="pos-select" required>
+          <option value="">— Pilih Kasir —</option>
+          <% users.forEach(u=>{ %>
+            <option value="<%= u.id %>"><%= u.name %> (<%= u.role %>)</option>
+          <% }); %>
+        </select>
+
+        <!-- Pelanggan (opsional) -->
+        <label class="pos-label">Pelanggan <span style="color:var(--text3)">(opsional)</span></label>
+        <select name="customer_id" id="customerSelect" class="pos-select">
+          <option value="">— Pelanggan Umum —</option>
+          <% customers.forEach(c=>{ %>
+            <option value="<%= c.id %>"><%= c.name %><% if(c.phone){ %> · <%= c.phone %><% } %></option>
+          <% }); %>
+        </select>
+
+        <!-- Jumlah Bayar -->
+        <label class="pos-label">Jumlah Bayar (Rp)</label>
+        <input type="number" id="paymentInput" name="payment" class="pos-input"
+          placeholder="0" min="0" step="500" oninput="calcChange()">
+
+        <!-- Quick payment buttons -->
+        <div style="display:flex;gap:5px;margin-bottom:10px;flex-wrap:wrap">
+          <button type="button" class="btn btn-sm btn-secondary" onclick="setPayment(5000)">5K</button>
+          <button type="button" class="btn btn-sm btn-secondary" onclick="setPayment(10000)">10K</button>
+          <button type="button" class="btn btn-sm btn-secondary" onclick="setPayment(20000)">20K</button>
+          <button type="button" class="btn btn-sm btn-secondary" onclick="setPayment(50000)">50K</button>
+          <button type="button" class="btn btn-sm btn-secondary" onclick="setPayment(100000)">100K</button>
+          <button type="button" class="btn btn-sm btn-secondary" onclick="setExact()" title="Uang pas">
+            <i class="fas fa-equals"></i>
+          </button>
+        </div>
+
+        <button type="button" class="btn-bayar" id="btnBayar" onclick="submitTransaction()" disabled>
+          <i class="fas fa-check-circle"></i> Proses Transaksi
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div id="toastContainer"></div>
+
+<script>
+// ── Data dari server ─────────────────────────────────────
+const PRODUCTS = <%- productsJson %>;
+let cart = [];
+let filterSearch = '';
+let filterCat = '';
+
+// ── Init ────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  renderProducts();
+
+  document.getElementById('posSearch').addEventListener('input', e => {
+    filterSearch = e.target.value.toLowerCase();
+    renderProducts();
+  });
+
+  document.querySelectorAll('.cat-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.cat-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      filterCat = btn.dataset.cat;
+      renderProducts();
+    });
+  });
+});
+
+// ── Color helper ─────────────────────────────────────────
+function getGrad(id) {
+  const g = [
+    'linear-gradient(135deg,#6366f1,#4f46e5)',
+    'linear-gradient(135deg,#10b981,#059669)',
+    'linear-gradient(135deg,#f59e0b,#d97706)',
+    'linear-gradient(135deg,#ef4444,#dc2626)',
+    'linear-gradient(135deg,#8b5cf6,#7c3aed)',
+    'linear-gradient(135deg,#3b82f6,#2563eb)',
+    'linear-gradient(135deg,#ec4899,#db2777)',
+    'linear-gradient(135deg,#14b8a6,#0d9488)',
+  ];
+  return g[id % g.length];
+}
+
+// ── Render Products ──────────────────────────────────────
+function renderProducts() {
+  const grid = document.getElementById('productGrid');
+  const filtered = PRODUCTS.filter(p => {
+    const matchS = p.name.toLowerCase().includes(filterSearch);
+    const matchC = !filterCat || String(p.category_id) === String(filterCat);
+    return matchS && matchC;
+  });
+
+  if (filtered.length === 0) {
+    grid.innerHTML = `<div class="no-products"><i class="fas fa-box-open"></i><p>Tidak ada produk</p></div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map(p => `
+    <div class="product-card" onclick="addToCart(${p.id})">
+      <div class="product-card-icon" style="background:${getGrad(p.id)}">
+        ${p.name.charAt(0).toUpperCase()}
+      </div>
+      <div class="product-card-name">${p.name}</div>
+      <div class="product-card-price">Rp ${p.price.toLocaleString('id-ID')}</div>
+      <div class="product-card-stock ${p.stock <= 5 ? 'low' : ''}">Stok: ${p.stock}</div>
+    </div>
+  `).join('');
+}
+
+// ── Cart operations ──────────────────────────────────────
+function addToCart(id) {
+  const prod = PRODUCTS.find(p => p.id === id);
+  if (!prod) return;
+  const existing = cart.find(i => i.id === id);
+  if (existing) {
+    if (existing.quantity >= prod.stock) { showToast('Stok tidak mencukupi!', 'error'); return; }
+    existing.quantity++;
+    existing.subtotal = existing.quantity * existing.price;
+  } else {
+    if (prod.stock <= 0) { showToast('Stok habis!', 'error'); return; }
+    cart.push({ id: prod.id, name: prod.name, price: prod.price, quantity: 1, subtotal: prod.price, stock: prod.stock });
+  }
+  renderCart();
+  showToast(`${prod.name} ditambahkan`, 'success');
+}
+
+function removeFromCart(id) {
+  cart = cart.filter(i => i.id !== id);
+  renderCart();
+}
+
+function updateQty(id, delta) {
+  const item = cart.find(i => i.id === id);
+  if (!item) return;
+  const newQty = item.quantity + delta;
+  if (newQty <= 0) { removeFromCart(id); return; }
+  if (newQty > item.stock) { showToast('Stok tidak mencukupi!', 'error'); return; }
+  item.quantity = newQty;
+  item.subtotal = newQty * item.price;
+  renderCart();
+}
+
+// ── Render Cart ──────────────────────────────────────────
+function renderCart() {
+  const el = document.getElementById('cartItems');
+  const badge = document.getElementById('cartBadge');
+
+  if (cart.length === 0) {
+    el.innerHTML = `<div class="cart-empty"><i class="fas fa-shopping-cart"></i><p>Keranjang kosong</p><span>Klik produk untuk menambahkan</span></div>`;
+    badge.textContent = 0;
+    updateSummary(0);
+    document.getElementById('btnBayar').disabled = true;
+    return;
+  }
+
+  badge.textContent = cart.reduce((s, i) => s + i.quantity, 0);
+
+  el.innerHTML = cart.map(item => `
+    <div class="cart-item">
+      <div class="cart-info">
+        <div class="cart-name">${item.name}</div>
+        <div class="cart-price">Rp ${item.price.toLocaleString('id-ID')} / pcs</div>
+      </div>
+      <div class="cart-qty">
+        <button class="qty-btn" onclick="updateQty(${item.id}, -1)"><i class="fas fa-minus"></i></button>
+        <span class="qty-num">${item.quantity}</span>
+        <button class="qty-btn" onclick="updateQty(${item.id}, 1)"><i class="fas fa-plus"></i></button>
+      </div>
+      <span class="cart-sub">Rp ${item.subtotal.toLocaleString('id-ID')}</span>
+      <button class="cart-del" onclick="removeFromCart(${item.id})"><i class="fas fa-trash"></i></button>
+    </div>
+  `).join('');
+
+  const total = cart.reduce((s, i) => s + i.subtotal, 0);
+  updateSummary(total);
+  document.getElementById('btnBayar').disabled = false;
+  calcChange();
+}
+
+function updateSummary(total) {
+  document.getElementById('sumSubtotal').textContent = 'Rp ' + total.toLocaleString('id-ID');
+  document.getElementById('sumTotal').textContent     = 'Rp ' + total.toLocaleString('id-ID');
+}
+
+// ── Change calc ───────────────────────────────────────────
+function calcChange() {
+  const total   = cart.reduce((s, i) => s + i.subtotal, 0);
+  const payment = parseFloat(document.getElementById('paymentInput').value) || 0;
+  const change  = payment - total;
+  const el      = document.getElementById('sumChange');
+  if (change < 0) {
+    el.textContent = '- Rp ' + Math.abs(change).toLocaleString('id-ID');
+    el.className = 'sum-val neg';
+  } else {
+    el.textContent = 'Rp ' + change.toLocaleString('id-ID');
+    el.className = 'sum-val pos';
+  }
+}
+
+function setPayment(val) {
+  document.getElementById('paymentInput').value = val;
+  calcChange();
+}
+function setExact() {
+  const total = cart.reduce((s, i) => s + i.subtotal, 0);
+  document.getElementById('paymentInput').value = total;
+  calcChange();
+}
+
+// ── Submit ────────────────────────────────────────────────
+function submitTransaction() {
+  if (cart.length === 0) { showToast('Keranjang kosong!', 'error'); return; }
+
+  const userId  = document.getElementById('userSelect').value;
+  if (!userId)  { showToast('Pilih kasir terlebih dahulu!', 'error'); return; }
+
+  const payment = parseFloat(document.getElementById('paymentInput').value);
+  const total   = cart.reduce((s, i) => s + i.subtotal, 0);
+  if (!payment || isNaN(payment) || payment < total) {
+    showToast('Jumlah bayar kurang!', 'error'); return;
+  }
+
+  document.getElementById('cartJson').value = JSON.stringify(cart);
+
+  const btn = document.getElementById('btnBayar');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Memproses...';
+  document.getElementById('posForm').submit();
+}
+
+// ── Toast ─────────────────────────────────────────────────
+function showToast(msg, type = 'success') {
+  const t = document.createElement('div');
+  t.className = `toast toast-${type}`;
+  t.innerHTML = `<i class="fas fa-${type==='success'?'check-circle':'exclamation-circle'}"></i> ${msg}`;
+  document.getElementById('toastContainer').appendChild(t);
+  requestAnimationFrame(() => { requestAnimationFrame(() => { t.classList.add('show'); }); });
+  setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 300); }, 2200);
+}
+</script>

@@ -1,0 +1,81 @@
+<div class="page-header">
+  <div>
+    <h1><i class="fas fa-receipt" style="color:var(--accent);margin-right:10px"></i>Riwayat Transaksi</h1>
+    <p>Semua transaksi yang telah diproses</p>
+  </div>
+  <a href="/transactions/kasir" class="btn btn-primary"><i class="fas fa-cash-register"></i> Ke Kasir</a>
+</div>
+
+<!-- Filter tanggal -->
+<form method="GET" action="/transactions">
+  <div class="filter-bar">
+    <div style="display:flex;align-items:center;gap:8px">
+      <label style="font-size:13px;color:var(--text2);white-space:nowrap">Dari</label>
+      <input type="date" name="from" class="form-control" style="width:160px" value="<%= from %>">
+    </div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <label style="font-size:13px;color:var(--text2);white-space:nowrap">Sampai</label>
+      <input type="date" name="to" class="form-control" style="width:160px" value="<%= to %>">
+    </div>
+    <button type="submit" class="btn btn-primary"><i class="fas fa-filter"></i> Filter</button>
+    <% if(from || to){ %><a href="/transactions" class="btn btn-secondary"><i class="fas fa-xmark"></i> Reset</a><% } %>
+    <div style="margin-left:auto;background:var(--accent-lt);border:1px solid rgba(99,102,241,0.25);border-radius:10px;padding:8px 16px;display:flex;align-items:center;gap:8px">
+      <span style="font-size:12px;color:var(--text2)">Total:</span>
+      <span style="font-weight:800;font-size:16px;color:var(--accent)">Rp <%= Number(grand_total).toLocaleString('id-ID') %></span>
+    </div>
+  </div>
+</form>
+
+<div class="card">
+  <div class="table-wrap">
+    <% if(transactions.length === 0){ %>
+      <div class="empty-state">
+        <i class="fas fa-receipt"></i>
+        <h3>Belum ada transaksi</h3>
+        <p><%= from||to ? 'Tidak ada transaksi pada periode ini' : 'Mulai transaksi dari halaman Kasir' %></p>
+      </div>
+    <% } else { %>
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Waktu</th>
+          <th>Kasir</th>
+          <th>Pelanggan</th>
+          <th class="text-center">Items</th>
+          <th class="text-right">Total</th>
+          <th class="text-right">Bayar</th>
+          <th class="text-right">Kembalian</th>
+          <th style="width:60px"></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% transactions.forEach(t=>{ %>
+        <tr>
+          <td><span class="badge badge-info">#<%= t.id %></span></td>
+          <td class="text-muted" style="font-size:12.5px">
+            <%= new Date(t.created_at).toLocaleString('id-ID',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}) %>
+          </td>
+          <td><%= t.kasir_name || '—' %></td>
+          <td>
+            <div style="display:flex;align-items:center;gap:7px">
+              <div style="width:28px;height:28px;background:var(--accent-lt);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--accent);font-size:11px;font-weight:700;flex-shrink:0">
+                <%= t.customer_name.charAt(0).toUpperCase() %>
+              </div>
+              <%= t.customer_name %>
+            </div>
+          </td>
+          <td class="text-center"><span class="badge badge-default"><%= t.item_count %> item</span></td>
+          <td class="text-right fw-bold" style="color:var(--accent)">Rp <%= Number(t.total_price).toLocaleString('id-ID') %></td>
+          <td class="text-right">Rp <%= Number(t.payment).toLocaleString('id-ID') %></td>
+          <td class="text-right" style="color:var(--success)">Rp <%= Number(t.change).toLocaleString('id-ID') %></td>
+          <td>
+            <a href="/transactions/<%= t.id %>" class="btn btn-sm btn-secondary"><i class="fas fa-eye"></i></a>
+          </td>
+        </tr>
+        <% }); %>
+      </tbody>
+    </table>
+    <% } %>
+  </div>
+</div>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="POS Sederhana — Sistem Point of Sale Modern">
+  <title><%= title %> | POS Sederhana</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="layout">
+
+  <!-- Overlay (mobile) -->
+  <div class="sidebar-overlay" id="sOverlay" onclick="closeSidebar()"></div>
+
+  <!-- ══ SIDEBAR ══════════════════════════════════════════ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon"><i class="fas fa-cash-register"></i></div>
+      <div>
+        <div class="logo-text">POS Sederhana</div>
+        <div class="logo-sub">Point of Sale</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="/" class="nav-link <%= activePage==='dashboard'?'active':'' %>">
+        <i class="fas fa-gauge-high"></i><span>Dashboard</span>
+      </a>
+      <a href="/transactions/kasir" class="nav-link <%= activePage==='kasir'?'active':'' %>">
+        <i class="fas fa-cash-register"></i><span>Kasir</span>
+      </a>
+
+      <div class="nav-section">Master Data</div>
+
+      <a href="/categories" class="nav-link <%= activePage==='categories'?'active':'' %>">
+        <i class="fas fa-tags"></i><span>Kategori</span>
+      </a>
+      <a href="/products" class="nav-link <%= activePage==='products'?'active':'' %>">
+        <i class="fas fa-box-open"></i><span>Produk</span>
+      </a>
+      <a href="/customers" class="nav-link <%= activePage==='customers'?'active':'' %>">
+        <i class="fas fa-users"></i><span>Pelanggan</span>
+      </a>
+
+      <div class="nav-section">Transaksi</div>
+
+      <a href="/transactions" class="nav-link <%= activePage==='transactions'?'active':'' %>">
+        <i class="fas fa-receipt"></i><span>Riwayat Transaksi</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-time" id="sTime">--:--:--</div>
+    </div>
+  </aside>
+
+  <!-- ══ MAIN ═════════════════════════════════════════════ -->
+  <div class="main-content">
+
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="hamburger" id="hamburger" onclick="toggleSidebar()">
+          <i class="fas fa-bars"></i>
+        </button>
+        <h1 class="page-title"><%= title %></h1>
+      </div>
+      <div class="topbar-right">
+        <span class="topbar-date" id="tDate"></span>
+        <div class="topbar-badge">
+          <i class="fas fa-store"></i><span>POS</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Content -->
+    <main class="content">
+      <!-- Flash -->
+      <% if(success && success.length){ %>
+        <div class="flash-box">
+          <% success.forEach(m=>{ %><div class="flash flash-success"><i class="fas fa-check-circle"></i> <%=m%></div><% }); %>
+        </div>
+      <% } %>
+      <% if(error && error.length){ %>
+        <div class="flash-box">
+          <% error.forEach(m=>{ %><div class="flash flash-error"><i class="fas fa-exclamation-circle"></i> <%=m%></div><% }); %>
+        </div>
+      <% } %>
+
+      <%- body %>
+    </main>
+  </div>
+
+</div><!-- /.layout -->
+
+<!-- ══ DELETE MODAL ══════════════════════════════════════ -->
+<div class="modal-bd" id="delModal">
+  <div class="modal">
+    <div class="modal-title">
+      <i class="fas fa-triangle-exclamation" style="color:var(--warning);margin-right:8px"></i>
+      Konfirmasi Hapus
+    </div>
+    <div class="modal-body">
+      Apakah Anda yakin ingin menghapus data ini?<br>
+      Tindakan ini <strong>tidak dapat dibatalkan</strong>.
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal()"><i class="fas fa-xmark"></i> Batal</button>
+      <form id="delForm" method="POST" style="display:inline">
+        <button type="submit" class="btn btn-danger"><i class="fas fa-trash"></i> Hapus</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* Sidebar */
+  function toggleSidebar(){
+    document.getElementById('sidebar').classList.toggle('open');
+    document.getElementById('sOverlay').classList.toggle('active');
+  }
+  function closeSidebar(){
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('sOverlay').classList.remove('active');
+  }
+
+  /* Delete modal */
+  function confirmDelete(url){
+    document.getElementById('delForm').action = url;
+    document.getElementById('delModal').classList.add('active');
+  }
+  function closeModal(){ document.getElementById('delModal').classList.remove('active'); }
+
+  /* Clock */
+  function tick(){
+    const n = new Date();
+    const days = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+    const months = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+    const date = `${days[n.getDay()]}, ${n.getDate()} ${months[n.getMonth()]} ${n.getFullYear()}`;
+    const time = n.toLocaleTimeString('id-ID');
+    const d = document.getElementById('tDate');
+    const s = document.getElementById('sTime');
+    if(d) d.textContent = `${date} · ${time}`;
+    if(s) s.textContent = time;
+  }
+  tick(); setInterval(tick, 1000);
+
+  /* Auto-dismiss flash */
+  setTimeout(()=>{
+    document.querySelectorAll('.flash').forEach(el=>{
+      el.style.transition='opacity .4s ease';
+      el.style.opacity='0';
+      setTimeout(()=>el.remove(),400);
+    });
+  }, 3500);
+</script>
+</body>
+</html>

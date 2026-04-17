@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> | POS Sederhana</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="kasir-header">
+    <div class="kasir-logo">
+      <div class="logo-icon"><i class="fas fa-cash-register"></i></div>
+      <span>POS Sederhana</span>
+    </div>
+    <nav class="kasir-nav">
+      <a href="/"><i class="fas fa-gauge-high"></i> Dashboard</a>
+      <a href="/products"><i class="fas fa-box-open"></i> Produk</a>
+      <a href="/customers"><i class="fas fa-users"></i> Pelanggan</a>
+      <a href="/transactions"><i class="fas fa-receipt"></i> Riwayat</a>
+      <a href="/transactions/kasir" class="active"><i class="fas fa-cash-register"></i> Kasir</a>
+    </nav>
+  </header>
+
+  <%- body %>
+
+  <script src="/js/pos.js"></script>
+</body>
+</html>

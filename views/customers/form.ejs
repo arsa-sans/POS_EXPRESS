@@ -1,0 +1,34 @@
+<div class="page-header">
+  <div>
+    <h1><i class="fas fa-users" style="color:var(--accent);margin-right:10px"></i><%= customer ? 'Edit Pelanggan' : 'Tambah Pelanggan' %></h1>
+    <p><%= customer ? 'Perbarui data pelanggan' : 'Tambahkan pelanggan baru' %></p>
+  </div>
+  <a href="/customers" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Kembali</a>
+</div>
+
+<div class="form-card">
+  <form action="<%= action %>" method="POST">
+    <div class="form-group">
+      <label class="form-label" for="name">Nama Lengkap <span style="color:var(--danger)">*</span></label>
+      <input type="text" id="name" name="name" class="form-control"
+        placeholder="Nama pelanggan..." value="<%= customer ? customer.name : '' %>" required autofocus>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="phone">No. HP / WhatsApp</label>
+      <input type="text" id="phone" name="phone" class="form-control"
+        placeholder="Contoh: 08123456789" value="<%= customer ? customer.phone : '' %>">
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="address">Alamat</label>
+      <textarea id="address" name="address" class="form-control"
+        placeholder="Alamat lengkap pelanggan..."><%= customer ? customer.address : '' %></textarea>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">
+        <i class="fas fa-<%= customer ? 'floppy-disk' : 'plus' %>"></i>
+        <%= customer ? 'Simpan Perubahan' : 'Tambah Pelanggan' %>
+      </button>
+      <a href="/customers" class="btn btn-secondary">Batal</a>
+    </div>
+  </form>
+</div>

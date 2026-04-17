@@ -1,0 +1,98 @@
+<div class="page-header">
+  <div>
+    <h1><i class="fas fa-box-open" style="color:var(--accent);margin-right:10px"></i>Produk</h1>
+    <p>Kelola daftar produk yang dijual</p>
+  </div>
+  <a href="/products/add" class="btn btn-primary"><i class="fas fa-plus"></i> Tambah Produk</a>
+</div>
+
+<!-- Filter Bar -->
+<form method="GET" action="/products">
+  <div class="filter-bar">
+    <div class="search-wrap">
+      <i class="fas fa-search"></i>
+      <input type="text" name="search" class="search-input" placeholder="Cari produk..." value="<%= search %>">
+    </div>
+    <select name="category" class="form-select" style="width:auto;min-width:160px;border-radius:20px;padding:9px 14px">
+      <option value="">Semua Kategori</option>
+      <% categories.forEach(c=>{ %>
+        <option value="<%= c.id %>" <%= selectedCategory == c.id ? 'selected' : '' %>><%= c.name %></option>
+      <% }); %>
+    </select>
+    <button type="submit" class="btn btn-primary"><i class="fas fa-filter"></i> Filter</button>
+    <% if(search || selectedCategory){ %>
+      <a href="/products" class="btn btn-secondary"><i class="fas fa-xmark"></i> Reset</a>
+    <% } %>
+  </div>
+</form>
+
+<div class="card">
+  <div class="table-wrap">
+    <% if(products.length === 0){ %>
+      <div class="empty-state">
+        <i class="fas fa-box-open"></i>
+        <h3>Produk tidak ditemukan</h3>
+        <p><%= search || selectedCategory ? 'Coba ubah kata kunci pencarian' : 'Tambahkan produk pertama Anda' %></p>
+      </div>
+    <% } else { %>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Nama Produk</th>
+          <th>Kategori</th>
+          <th class="text-right">Harga</th>
+          <th class="text-center">Stok</th>
+          <th class="text-center" style="width:130px">Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% products.forEach((p, i)=>{ %>
+        <tr>
+          <td class="text-muted"><%= i + 1 %></td>
+          <td>
+            <div style="display:flex;align-items:center;gap:10px">
+              <div class="product-card-icon" style="width:36px;height:36px;font-size:14px;border-radius:8px;background:<%= getColor(p.id) %>">
+                <%= p.name.charAt(0).toUpperCase() %>
+              </div>
+              <span style="font-weight:600"><%= p.name %></span>
+            </div>
+          </td>
+          <td>
+            <% if(p.category_name){ %>
+              <span class="badge badge-info"><%= p.category_name %></span>
+            <% } else { %>
+              <span class="text-muted">—</span>
+            <% } %>
+          </td>
+          <td class="text-right fw-bold" style="color:var(--accent)">
+            Rp <%= Number(p.price).toLocaleString('id-ID') %>
+          </td>
+          <td class="text-center">
+            <span class="badge <%= p.stock === 0 ? 'badge-danger' : p.stock <= 5 ? 'badge-warning' : 'badge-success' %>">
+              <%= p.stock %> pcs
+            </span>
+          </td>
+          <td>
+            <div class="btn-group" style="justify-content:center">
+              <a href="/products/edit/<%= p.id %>" class="btn btn-sm btn-secondary"><i class="fas fa-pen"></i></a>
+              <button onclick="confirmDelete('/products/delete/<%= p.id %>')" class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button>
+            </div>
+          </td>
+        </tr>
+        <% }); %>
+      </tbody>
+    </table>
+    <% } %>
+  </div>
+</div>
+
+<script>
+function getColor(id){
+  const c=['linear-gradient(135deg,#6366f1,#4f46e5)','linear-gradient(135deg,#10b981,#059669)',
+    'linear-gradient(135deg,#f59e0b,#d97706)','linear-gradient(135deg,#ef4444,#dc2626)',
+    'linear-gradient(135deg,#8b5cf6,#7c3aed)','linear-gradient(135deg,#3b82f6,#2563eb)',
+    'linear-gradient(135deg,#ec4899,#db2777)','linear-gradient(135deg,#14b8a6,#0d9488)'];
+  return c[id % c.length];
+}
+</script>
