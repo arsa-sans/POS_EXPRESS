@@ -39,8 +39,7 @@ router.get('/', async (req, res) => {
       ORDER BY t.created_at DESC
       LIMIT 5
     `);
-
-    // Stok menipis
+      
     const [lowStock] = await db.query(`
       SELECT p.*, cat.name as category_name
       FROM products p
